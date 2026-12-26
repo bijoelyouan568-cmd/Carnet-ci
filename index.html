@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F5132">
+<title>Carnet de Notes Primaire CI</title>
+<style>
+:root{--foret:#0F5132;--foret-l:#EEF7F2;--ocre:#D97706;--ocre-l:#FEF3C7;--bg:#F7F6F2;--ink:#111827;--mut:#64748b;--line:#e2e8f0;--red:#be123c;--red-l:#ffe4e6;--ok:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px;-webkit-tap-highlight-color:transparent}
+header{background:var(--foret);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ocre)}
+header>div{min-width:0}
+header h1{font-size:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header p{margin:2px 0 0;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{max-width:900px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card h2{font-size:16px;margin:0 0 6px}
+.muted{color:var(--mut);font-size:13px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:700px){.grid4{grid-template-columns:repeat(4,1fr)}}
+.kpi .v{font-size:26px;font-weight:800;margin-top:4px}
+label{display:block;font-size:12px;font-weight:700;color:#475569;margin:0 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--foret);border-color:var(--foret)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:12px;padding:10px 14px;cursor:pointer;background:var(--foret);color:#fff}
+.btn:active{transform:scale(.98)}
+.btn-ocre{background:var(--ocre)}
+.btn-dark{background:#1e293b}
+.btn-light{background:var(--foret-l);color:var(--foret);border:1px solid #cfe5d8}
+.btn-red{background:var(--red-l);color:var(--red);border:1px solid #fecdd3}
+.btn-sm{padding:6px 10px;font-size:12px}
+.list>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;display:inline-block}
+.b-tb{background:#D6ECE1;color:#072B1A}.b-b{background:#d1fae5;color:#065f46}.b-ab{background:var(--ocre-l);color:#92400e}
+.b-p{background:#fef9c3;color:#854d0e}.b-i{background:#ffedd5;color:#9a3412}.b-f{background:var(--red-l);color:var(--red)}.b-nn{background:#f1f5f9;color:#475569}
+.insight{padding:10px 12px;border-radius:12px;font-size:14px;margin:8px 0;border-left:4px solid}
+.i-alerte{background:var(--red-l);border-color:var(--red)}
+.i-force{background:var(--foret-l);border-color:var(--foret)}
+.i-info{background:#f8fafc;border-color:#94a3b8}
+.nrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.note{width:88px;text-align:center;font-weight:800;font-size:17px;padding:8px}
+.note.bad{border-color:var(--red)!important;background:var(--red-l)}
+.note.ok{border-color:var(--ok)!important}
+.pv-row{display:grid;grid-template-columns:28px 1fr 70px 120px;gap:6px;align-items:center;margin-bottom:6px}
+.pv-row input[type=checkbox]{width:20px;height:20px}
+.pv-row.dup input[data-pv=nom]{background:var(--red-l)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:20}
+nav button{background:none;border:0;padding:8px 2px;font:inherit;font-size:11px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button.on{color:var(--foret);box-shadow:inset 0 2px 0 var(--ocre)}
+nav .ic{font-size:18px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+@media(min-width:700px){.modal{align-items:center}}
+.sheet{background:#fff;width:100%;max-width:600px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px}
+@media(min-width:700px){.sheet{border-radius:20px}}
+.hidden{display:none!important}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1e293b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;z-index:60;pointer-events:none;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #f1f5f9}
+.rank{font-weight:800;color:var(--ocre)}
+
+/* Zone d'impression : masquée à l'écran, seule visible à l'impression */
+#print-area{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;padding:0;color:#000}
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block!important;background:#fff;color:#000}
+  .pb{break-after:page;page-break-after:always}
+  .pb:last-child{break-after:auto;page-break-after:auto}
+  .pb table th,.pb table td{padding:5px 6px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Carnet de Notes Primaire CI</h1>
+    <p id="sub"></p>
+  </div>
+  <button class="btn btn-ocre btn-sm" data-action="export-json" title="Sauvegarder">💾</button>
+</header>
+
+<main id="app"></main>
+
+<nav>
+  <button data-tab="accueil"><span class="ic">📊</span>Accueil</button>
+  <button data-tab="eleves"><span class="ic">👥</span>Élèves</button>
+  <button data-tab="matieres"><span class="ic">📚</span>Matières</button>
+  <button data-tab="saisie"><span class="ic">✍️</span>Saisie</button>
+  <button data-tab="rang"><span class="ic">🏆</span>Rang</button>
+</nav>
+
+<div id="modal" class="modal hidden"><div class="sheet" id="modal-body"></div></div>
+<div id="toast"></div>
+<input type="file" id="file-photo" accept="image/*" class="hidden">
+<input type="file" id="file-json" accept="application/json,.json" class="hidden">
+
+<script>
+/* ============ CONSTANTES ============ */
+const SCALES = [10, 20, 50];
+const KEY = 'carnet-ci-v2';
+const KEY_BACKUP = 'carnet-ci-sauvegarde-brute';
+
+const DEFAULT_MATIERES = [
+  ['Lecture',1],['Écriture / Copie',1],['Expression orale',1],['Dictée / Orthographe',1],
+  ['Vocabulaire',1],['Grammaire / Conjugaison',1],['Mathématiques',2],['Sciences et Technologie',1],
+  ['Histoire-Géographie',1],['EDHC',1],['AEC / Dessin',1],['EPS',1]
+].map(([nom, coef], i) => ({ id: 'm' + (i + 1), nom, max: 20, coef }));
+
+/* ============ OUTILS ============ */
+const $ = s => document.querySelector(s);
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const clone = x => JSON.parse(JSON.stringify(x));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (n == null || isNaN(n)) ? '—' : (Math.round(n * 100) / 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+const clampNote = (n, max) => Math.min(max, Math.max(0, Math.round(n * 100) / 100));
+const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const byNom = (a, b) => a.nom.localeCompare(b.nom, 'fr');
+const seuil = () => state.config.echelle / 2;
+const today = () => new Date().toISOString().slice(0, 10);
+const isDoublon = nom => state.eleves.some(e => norm(e.nom) === norm(nom));
+
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* ============ ÉTAT & PERSISTANCE ============ */
+let state;
+let tab = 'accueil';
+let saisieMode = 'eleve', saisieSel = '';
+let bulletinId = '';
+let editingEleve = null, editingMatiere = null;
+let search = '';
+let pending = [];
+let confirmCb = null;
+
+function defaultState() {
+  return {
+    version: 2,
+    config: { ecole: '', classe: 'CM2', annee: '2026-2027', periode: 'Composition 1', echelle: 20, enseignant: '' },
+    matieres: clone(DEFAULT_MATIERES),
+    eleves: [],
+    notes: {},
+    appreciations: {}
+  };
+}
+
+function load() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(KEY);
+    return raw ? sanitize(JSON.parse(raw)) : defaultState();
+  } catch (e) {
+    if (raw) { try { localStorage.setItem(KEY_BACKUP, raw); } catch (_) {} }
+    return defaultState();
+  }
+}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { toast('Mémoire du téléphone pleine : exportez une sauvegarde'); }
+}
+
+/* Valide et nettoie toute donnée entrante (localStorage ou fichier importé) */
+function sanitize(raw) {
+  const d = defaultState();
+  if (!raw || typeof raw !== 'object') return d;
+
+  const c = (raw.config && typeof raw.config === 'object') ? raw.config : {};
+  const config = { ...d.config };
+  for (const k of ['ecole', 'classe', 'annee', 'periode', 'enseignant']) {
+    if (c[k] != null) config[k] = String(c[k]).slice(0, 80);
+  }
+  config.echelle = SCALES.includes(Number(c.echelle)) ? Number(c.echelle) : 20;
+
+  const matieres = (Array.isArray(raw.matieres) ? raw.matieres : DEFAULT_MATIERES)
+    .filter(m => m && typeof m === 'object')
+    .map(m => ({
+      id: String(m.id || uid('m')),
+      nom: String(m.nom || 'Matière').trim().slice(0, 60) || 'Matière',
+      max: SCALES.includes(Number(m.max)) ? Number(m.max) : 20,
+      coef: Math.min(10, Math.max(0.5, Number(m.coef) || 1))
+    }));
+
+  const eleves = (Array.isArray(raw.eleves) ? raw.eleves : [])
+    .filter(e => e && typeof e === 'object' && String(e.nom || '').trim())
+    .map(e => ({
+      id: String(e.id || uid('e')),
+      nom: String(e.nom).trim().slice(0, 80),
+      sexe: ['F', 'M'].includes(e.sexe) ? e.sexe : '',
+      matricule: String(e.matricule || '').trim().slice(0, 20)
+    }));
+
+  const eIds = new Set(eleves.map(e => e.id));
+  const mById = new Map(matieres.map(m => [m.id, m]));
+  const notes = {};
+  for (const [eid, row] of Object.entries(raw.notes && typeof raw.notes === 'object' ? raw.notes : {})) {
+    if (!eIds.has(eid) || !row || typeof row !== 'object') continue;
+    notes[eid] = {};
+    for (const [mid, v] of Object.entries(row)) {
+      const m = mById.get(mid);
+      if (!m || v === '' || v == null) continue;
+      const n = Number(v);
+      if (isFinite(n)) notes[eid][mid] = clampNote(n, m.max);
+    }
+  }
+
+  const appreciations = {};
+  for (const [eid, t] of Object.entries(raw.appreciations && typeof raw.appreciations === 'object' ? raw.appreciations : {})) {
+    if (eIds.has(eid)) appreciations[eid] = String(t).slice(0, 300);
+  }
+
+  return { version: 2, config, matieres, eleves, notes, appreciations };
+}
+
+/* Supprime les notes et commentaires orphelins */
+function purge() {
+  const mids = new Set(state.matieres.map(m => m.id));
+  const eids = new Set(state.eleves.map(e => e.id));
+  for (const eid of Object.keys(state.notes)) {
+    if (!eids.has(eid)) { delete state.notes[eid]; continue; }
+    for (const mid of Object.keys(state.notes[eid])) if (!mids.has(mid)) delete state.notes[eid][mid];
+  }
+  for (const eid of Object.keys(state.appreciations)) if (!eids.has(eid)) delete state.appreciations[eid];
+}
+
+/* ============ CALCULS ============ */
+function resultEleve(eid) {
+  const n = state.notes[eid] || {};
+  const E = state.config.echelle;
+  let s = 0, c = 0;
+  const details = [];
+  for (const m of state.matieres) {
+    const v = n[m.id];
+    if (typeof v === 'number') {
+      const ratio = v / m.max;
+      s += ratio * m.coef; c += m.coef;
+      details.push({ m, v, ratio });
+    }
+  }
+  return { moy: c ? (s / c) * E : null, details, manquantes: state.matieres.length - details.length };
+}
+
+function rangs() {
+  const rows = state.eleves.map(e => ({ e, ...resultEleve(e.id) }));
+  rows.sort((a, b) => (b.moy ?? -1) - (a.moy ?? -1) || byNom(a.e, b.e));
+  let rang = 0, prev = null;
+  rows.forEach((r, i) => {
+    if (r.moy === null) { r.rang = null; return; }
+    if (r.moy !== prev) { rang = i + 1; prev = r.moy; }
+    r.rang = rang;
+  });
+  return rows;
+}
+
+function stats(rows) {
+  const S = seuil();
+  const n = rows.filter(r => r.moy !== null);
+  const moys = n.map(r => r.moy);
+  const ok = n.filter(r => r.moy >= S).length;
+  return {
+    effectif: state.eleves.length,
+    f: state.eleves.filter(e => e.sexe === 'F').length,
+    g: state.eleves.filter(e => e.sexe === 'M').length,
+    moy: moys.length ? moys.reduce((a, b) => a + b, 0) / moys.length : null,
+    max: moys.length ? Math.max(...moys) : null,
+    min: moys.length ? Math.min(...moys) : null,
+    ok,
+    pct: n.length ? ok / n.length * 100 : null
+  };
+}
+
+function matiereStats() {
+  const E = state.config.echelle;
+  return state.matieres.map(m => {
+    const vals = state.eleves.map(e => state.notes[e.id]?.[m.id]).filter(v => typeof v === 'number');
+    const moy = vals.length ? vals.reduce((a, v) => a + v / m.max, 0) / vals.length * E : null;
+    return { m, moy, n: vals.length };
+  });
+}
+
+function mention(moy) {
+  if (moy == null) return ['Non noté', 'b-nn'];
+  const s = moy / state.config.echelle * 20;
+  if (s >= 17) return ['Très bien', 'b-tb'];
+  if (s >= 14) return ['Bien', 'b-b'];
+  if (s >= 12) return ['Assez bien', 'b-ab'];
+  if (s >= 10) return ['Passable', 'b-p'];
+  if (s >= 8) return ['Insuffisant', 'b-i'];
+  return ['Faible', 'b-f'];
+}
+
+/* ============ ANALYSE DE LA CLASSE (règles locales, sans réseau) ============ */
+function analyse() {
+  const E = state.config.echelle, S = seuil(), out = [];
+  if (!state.eleves.length) return [{ t: 'info', x: 'Ajoutez vos élèves : photographiez la liste, ou saisissez-les un par un.' }];
+  if (!state.matieres.length) return [{ t: 'info', x: 'Ajoutez vos matières et leurs barèmes pour commencer.' }];
+
+  const rows = rangs();
+  const notees = rows.filter(r => r.moy !== null);
+  if (!notees.length) return [{ t: 'info', x: 'Aucune note saisie. Les analyses apparaîtront dès les premières notes.' }];
+
+  const cases = state.eleves.length * state.matieres.length;
+  const saisies = state.eleves.reduce((a, e) => a + Object.keys(state.notes[e.id] || {}).length, 0);
+  const manq = cases - saisies;
+  if (manq > 0) out.push({ t: 'info', x: `${manq} note(s) manquante(s) sur ${cases}. Complétez-les pour un classement fiable.` });
+
+  const sous = notees.filter(r => r.moy < S);
+  if (sous.length) out.push({ t: 'alerte', x: `${sous.length} élève(s) sous ${fmt(S)}/${E} : ${sous.slice(0, 5).map(r => r.e.nom).join(', ')}${sous.length > 5 ? '…' : ''}. Un soutien ciblé est recommandé.` });
+
+  const ms = matiereStats().filter(s => s.n > 0).sort((a, b) => a.moy - b.moy);
+  if (ms.length) {
+    out.push({ t: 'alerte', x: `Matière la plus fragile : « ${ms[0].m.nom} » (moyenne ${fmt(ms[0].moy)}/${E}).` });
+    if (ms.length > 1) {
+      const b = ms[ms.length - 1];
+      out.push({ t: 'force', x: `Matière la plus réussie : « ${b.m.nom} » (moyenne ${fmt(b.moy)}/${E}).` });
+    }
+    out.push({ t: 'info', x: `Conseil : prévoyez 15 minutes de soutien par semaine en « ${ms[0].m.nom} ».` });
+  }
+
+  if (notees.length > 1) {
+    const ecart = notees[0].moy - notees[notees.length - 1].moy;
+    if (ecart >= E / 2) out.push({ t: 'info', x: `Classe hétérogène (écart de ${fmt(ecart)} points). Envisagez des groupes de niveau.` });
+  }
+
+  const desequ = notees.filter(r => r.details.length > 1 &&
+    (Math.max(...r.details.map(d => d.ratio)) - Math.min(...r.details.map(d => d.ratio))) >= 0.5).map(r => r.e.nom);
+  if (desequ.length) out.push({ t: 'info', x: `Profils déséquilibrés (grand écart entre matières) : ${desequ.slice(0, 4).join(', ')}.` });
+
+  const top = notees.filter(r => r.moy >= E * 0.8).length;
+  if (top) out.push({ t: 'force', x: `${top} élève(s) en très bonne réussite (≥ ${fmt(E * 0.8)}/${E}).` });
+
+  return out;
+}
+
+function commentaireAuto(eid) {
+  const r = resultEleve(eid);
+  if (r.moy == null) return 'Résultats insuffisants pour une appréciation.';
+  const sorted = [...r.details].sort((a, b) => b.ratio - a.ratio);
+  const best = sorted[0], worst = sorted[sorted.length - 1];
+  let t = `${mention(r.moy)[0]} : moyenne de ${fmt(r.moy)}/${state.config.echelle}.`;
+  if (best && best.ratio >= 0.7) t += ` Points forts en ${best.m.nom}.`;
+  if (worst && worst.ratio < 0.5 && worst !== best) t += ` À renforcer : ${worst.m.nom}.`;
+  else if (!best || best.ratio < 0.7) t += ' Poursuivre les efforts.';
+  return t;
+}
+
+/* ============ PHOTO → LISTE D'ÉLÈVES (OCR local) ============ */
+function downscale(file, max) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const r = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * r);
+      c.height = Math.round(img.height * r);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.9));
+    };
+    img.onerror = () => reject(new Error('image illisible'));
+    img.src = url;
+  });
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve;
+    s.onerror = () => reject(new Error('bibliothèque OCR non chargée (connexion requise la 1re fois)'));
+    document.head.appendChild(s);
+  });
+}
+
+async function ocrLocal(dataUrl) {
+  if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+  const w = await Tesseract.createWorker('fra');
+  try {
+    const { data } = await w.recognize(dataUrl);
+    return data.text;
+  } finally {
+    await w.terminate();
+  }
+}
+
+function parseTexte(text) {
+  const out = [];
+  for (let line of text.split(/\n/)) {
+    let s = line.replace(/[|_•·]/g, ' ').replace(/^\s*\d{1,3}\s*[.)\-:]?\s+/, '').trim();
+    if (!s || /\b(liste|matricule|sexe|classe|[ée]cole|effectif|total|ann[ée]e|nom|pr[ée]noms?|[ée]l[èe]ves?)\b/i.test(s)) continue;
+    let matricule = '', sexe = '';
+    const mm = s.match(/\b(\d{5,})\w?\b/);
+    if (mm) { matricule = mm[1]; s = s.replace(mm[0], ' '); }
+    const ms = s.match(/\b([MFG])\s*$/i);
+    if (ms) { sexe = ms[1].toUpperCase() === 'F' ? 'F' : 'M'; s = s.slice(0, ms.index); }
+    s = s.replace(/\s+/g, ' ').trim();
+    if ((s.match(/[A-Za-zÀ-ÿ]/g) || []).length < 3) continue;
+    out.push({ nom: s, sexe, matricule });
+  }
+  return out;
+}
+
+async function importerPhoto(file) {
+  let items;
+  try {
+    toast('Lecture de la photo…');
+    const url = await downscale(file, 2000);
+    items = parseTexte(await ocrLocal(url));
+  } catch (err) {
+    return toast('Lecture impossible : ' + err.message);
+  }
+  if (!items.length) return toast('Aucun nom détecté. Essayez une photo plus nette et bien éclairée.');
+  pending = items.map(it => ({ ...it, on: true }));
+  openModal(previewHTML('OCR local : vérifiez chaque nom'));
+}
+
+function previewHTML(source) {
+  const count = pending.filter(p => p.on && !isDoublon(p.nom)).length;
+  return `
+    <div class="sec"><h2>Liste détectée (${pending.length})</h2><span class="badge b-nn">${esc(source)}</span></div>
+    <p class="muted">Corrigez les noms, cochez ce qui est juste et ajoutez. Rien n’est enregistré avant votre validation.</p>
+    <div>${pending.map((p, i) => `
+      <div class="pv-row ${isDoublon(p.nom) ? 'dup' : ''}">
+        <input type="checkbox" data-pv="on" data-i="${i}" ${p.on ? 'checked' : ''}>
+        <input data-pv="nom" data-i="${i}" value="${esc(p.nom)}">
+        <select data-pv="sexe" data-i="${i}">
+          <option value="">?</option>
+          <option value="F" ${p.sexe === 'F' ? 'selected' : ''}>F</option>
+          <option value="M" ${p.sexe === 'M' ? 'selected' : ''}>M</option>
+        </select>
+        <input data-pv="matricule" data-i="${i}" value="${esc(p.matricule)}" placeholder="Matricule">
+      </div>`).join('')}
+    </div>
+    <p class="muted">Les lignes en rouge existent déjà et seront ignorées.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      <button class="btn btn-light" data-action="close-modal">Annuler</button>
+      <button class="btn" data-action="pv-confirm">Ajouter <span id="pv-count">${count}</span> élève(s)</button>
+    </div>`;
+}
+
+function pvConfirm() {
+  let added = 0, skipped = 0;
+  for (const p of pending) {
+    if (!p.on) continue;
+    if (isDoublon(p.nom)) { skipped++; continue; }
+    state.eleves.push({ id: uid('e'), nom: p.nom.trim().slice(0, 80), sexe: p.sexe, matricule: p.matricule });
+    added++;
+  }
+  pending = [];
+  save(); closeModal(); tab = 'eleves'; render();
+  toast(`${added} élève(s) ajouté(s)${skipped ? `, ${skipped} doublon(s) ignoré(s)` : ''}`);
+}
+
+/* ============ IMPRESSION ============ */
+/* Place le HTML dans la zone d'impression, lance l'impression, puis nettoie. */
+function printHTML(html, title) {
+  let area = document.getElementById('print-area');
+  if (!area) {
+    area = document.createElement('div');
+    area.id = 'print-area';
+    document.body.appendChild(area);
+  }
+  area.innerHTML = html;
+  const oldTitle = document.title;
+  document.title = title; // sert de nom de fichier si l'on enregistre en PDF
+  const done = () => {
+    area.innerHTML = '';
+    document.title = oldTitle;
+    window.removeEventListener('afterprint', done);
+  };
+  window.addEventListener('afterprint', done);
+  setTimeout(() => window.print(), 80);
+}
+
+function enteteEcole(titre) {
+  const c = state.config;
+  return `
+    <div style="text-align:center;border-bottom:2px solid #0F5132;padding-bottom:8px;margin-bottom:10px">
+      <strong style="font-size:18px;color:#0F5132">${esc(titre)}</strong>
+      <div style="font-size:13px">${esc(c.ecole) || '—'} • ${esc(c.classe)} • ${esc(c.periode)} • ${esc(c.annee)}</div>
+    </div>`;
+}
+
+function bulletinHTML(r) {
+  const E = state.config.echelle;
+  const [mLabel] = mention(r.moy);
+  const comment = state.appreciations[r.e.id] || '';
+  const sexeLabel = r.e.sexe === 'F' ? ' • Fille' : r.e.sexe === 'M' ? ' • Garçon' : '';
+  return `
+    ${enteteEcole('BULLETIN DE NOTES')}
+    <p><strong>Élève :</strong> ${esc(r.e.nom)}${r.e.matricule ? ` • Matricule ${esc(r.e.matricule)}` : ''}${sexeLabel}</p>
+    <table>
+      <thead><tr><th>Matière</th><th>Barème</th><th>Coef</th><th>Note</th></tr></thead>
+      <tbody>${state.matieres.map(m => {
+        const v = state.notes[r.e.id]?.[m.id];
+        return `<tr><td>${esc(m.nom)}</td><td>/${m.max}</td><td>${m.coef}</td><td><strong>${v == null ? '—' : fmt(v)}</strong></td></tr>`;
+      }).join('')}</tbody>
+    </table>
+    <p style="font-size:15px"><strong>Moyenne générale : ${r.moy == null ? '—' : fmt(r.moy)}/${E}</strong>
+      • Rang : ${r.rang ?? '—'}/${state.eleves.length} • Mention : ${mLabel}</p>
+    <p><strong>Appréciation :</strong> <span class="com">${esc(comment) || '—'}</span></p>
+    <p style="font-size:13px">Enseignant(e) : ${esc(state.config.enseignant) || '—'} &nbsp;&nbsp; Signature : ____________________</p>`;
+}
+
+function classementHTML() {
+  const E = state.config.echelle, rows = rangs(), s = stats(rows);
+  return `
+    ${enteteEcole('CLASSEMENT')}
+    <table>
+      <thead><tr><th>Rang</th><th>Élève</th><th>Sexe</th><th>Moy./${E}</th><th>Mention</th></tr></thead>
+      <tbody>${rows.map(r => {
+        const [label] = mention(r.moy);
+        const sx = r.e.sexe || '—';
+        return `<tr><td>${r.rang ?? '—'}</td><td>${esc(r.e.nom)}</td><td>${sx}</td><td><strong>${fmt(r.moy)}</strong></td><td>${label}</td></tr>`;
+      }).join('')}</tbody>
+    </table>
+    <p style="font-size:13px;margin-top:10px">Effectif : ${s.effectif} (${s.f} F • ${s.g} G) • Moyenne de la classe : ${fmt(s.moy)}/${E} • Réussite : ${s.pct == null ? '—' : fmt(s.pct) + ' %'}</p>
+    <p style="font-size:13px;margin-top:24px">Enseignant(e) : ${esc(state.config.enseignant) || '—'} &nbsp;&nbsp; Signature : ____________________</p>`;
+}
+
+/* ============ EXPORT / IMPORT ============ */
+function download(name, type, content) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function fileBase() {
+  return (state.config.classe + '-' + state.config.annee).replace(/[^\w-]/g, '_');
+}
+
+function exportJSON() {
+  download(`carnet-${fileBase()}-${today()}.json`, 'application/json', JSON.stringify(state, null, 2));
+  toast('Sauvegarde téléchargée');
+}
+
+function exportCSV() {
+  const E = state.config.echelle, rows = rangs(), ms = state.matieres;
+  const cell = v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const num = n => n == null ? '' : n.toFixed(2).replace('.', ',');
+  const head = ['Rang', 'Nom', 'Sexe', 'Matricule', ...ms.map(m => `${m.nom} (/${m.max})`), `Moyenne /${E}`, 'Mention'];
+  const lines = [head, ...rows.map(r => [
+    r.rang ?? '', r.e.nom, r.e.sexe, r.e.matricule,
+    ...ms.map(m => { const v = state.notes[r.e.id]?.[m.id]; return v == null ? '' : String(v).replace('.', ','); }),
+    num(r.moy), mention(r.moy)[0]
+  ])];
+  download(`classement-${fileBase()}-${today()}.csv`, 'text/csv;charset=utf-8', '\uFEFF' + lines.map(l => l.map(cell).join(';')).join('\r\n'));
+  toast('Classement exporté (CSV)');
+}
+
+async function importJSON(f) {
+  let obj;
+  try { obj = JSON.parse(await f.text()); }
+  catch (_) { return toast('Fichier invalide'); }
+  if (!obj || !Array.isArray(obj.eleves)) return toast('Ce fichier n’est pas une sauvegarde du carnet');
+  const next = sanitize(obj);
+  openConfirm('Restaurer cette sauvegarde ?',
+    `${next.eleves.length} élève(s) et ${next.matieres.length} matière(s) remplaceront les données actuelles.`,
+    () => { state = next; save(); tab = 'accueil'; render(); toast('Sauvegarde restaurée'); });
+}
+
+/* ============ MODALES ============ */
+function openModal(html) {
+  $('#modal-body').innerHTML = html;
+  $('#modal').classList.remove('hidden');
+}
+function closeModal() {
+  $('#modal').classList.add('hidden');
+  $('#modal-body').innerHTML = '';
+  pending = [];
+  confirmCb = null;
+}
+function openConfirm(title, msg, cb) {
+  confirmCb = cb;
+  openModal(`
+    <h2>${esc(title)}</h2>
+    <p class="muted">${esc(msg)}</p>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-light" data-action="close-modal">Annuler</button>
+      <button class="btn btn-red" data-action="confirm-ok">Confirmer</button>
+    </div>`);
+}
+
+/* ============ DÉMO ============ */
+function getDemoState() {
+  return {
+    version: 2,
+    config: { ecole: 'EPP Soubré Centre', classe: 'CM2', annee: '2026-2027', periode: 'Composition 1', echelle: 20, enseignant: 'M. Kouassi Yao' },
+    matieres: [
+      { id: 'm_math', nom: 'Mathématiques', max: 20, coef: 2 },
+      { id: 'm_dict', nom: 'Dictée / Orthographe', max: 20, coef: 1 },
+      { id: 'm_sci', nom: 'Sciences (Étude /50)', max: 50, coef: 1 },
+      { id: 'm_edhc', nom: 'EDHC (Quiz /10)', max: 10, coef: 1 },
+      { id: 'm_hist', nom: 'Histoire-Géographie', max: 20, coef: 1 }
+    ],
+    eleves: [
+      { id: 'e_1', nom: 'KOUAME Aya Marie', sexe: 'F', matricule: '240112A' },
+      { id: 'e_2', nom: 'KONE Yacouba', sexe: 'M', matricule: '240115B' },
+      { id: 'e_3', nom: 'TRAORE Aminata', sexe: 'F', matricule: '240119C' },
+      { id: 'e_4', nom: 'YAO Koffi Paul', sexe: 'M', matricule: '240124D' }
+    ],
+    notes: {
+      e_1: { m_math: 17, m_dict: 16, m_sci: 43, m_edhc: 9, m_hist: 15.5 },
+      e_2: { m_math: 13, m_dict: 12, m_sci: 31, m_edhc: 6.5, m_hist: 11 },
+      e_3: { m_math: 17, m_dict: 16, m_sci: 43, m_edhc: 9, m_hist: 15.5 },
+      e_4: { m_math: 8.5, m_dict: 9, m_sci: 21, m_edhc: 4.5, m_hist: 8 }
+    },
+    appreciations: {}
+  };
+}
+
+/* ============ SAISIE DES NOTES ============ */
+function onNoteInput(el) {
+  const eid = el.dataset.eleve, mid = el.dataset.matiere, max = Number(el.max);
+  const raw = el.value.trim();
+  if (raw === '') {
+    if (state.notes[eid]) delete state.notes[eid][mid];
+  } else {
+    const n = Number(raw);
+    if (!isFinite(n)) return;
+    const c = clampNote(n, max);
+    if (c !== n) { el.value = c; toast(`Note limitée à /${max}`); }
+    state.notes[eid] = state.notes[eid] || {};
+    state.notes[eid][mid] = c;
+  }
+  save();
+  const live = $('#moy-live');
+  if (live && saisieMode === 'eleve') {
+    const r = resultEleve(eid);
+    live.textContent = r.moy == null ? '—' : fmt(r.moy) + '/' + state.config.echelle;
+  }
+}
+
+function noteTone(el) {
+  const v = el.value.trim();
+  const ratio = v === '' ? null : Number(v) / Number(el.max);
+  el.classList.toggle('bad', ratio !== null && ratio < 0.5);
+  el.classList.toggle('ok', ratio !== null && ratio >= 0.5);
+}
+
+function noteRow(eid, m, label, sub) {
+  const v = state.notes[eid]?.[m.id];
+  const has = v != null;
+  const tone = !has ? '' : (v / m.max >= 0.5 ? 'ok' : 'bad');
+  return `
+    <div class="nrow">
+      <div style="min-width:0"><strong>${esc(label)}</strong><div class="muted">${esc(sub)}</div></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <input class="note ${tone}" type="number" inputmode="decimal" step="0.25" min="0" max="${m.max}"
+               value="${has ? v : ''}" placeholder="—" data-note data-eleve="${eid}" data-matiere="${m.id}">
+        <span class="muted" style="min-width:30px">/${m.max}</span>
+      </div>
+    </div>`;
+}
+
+function viewSaisie() {
+  if (!state.eleves.length || !state.matieres.length)
+    return `<div class="card"><p class="muted">Ajoutez d’abord des élèves et des matières pour saisir les notes.</p></div>`;
+  const E = state.config.echelle;
+  const byEleve = saisieMode === 'eleve';
+  const items = byEleve ? [...state.eleves].sort(byNom) : [...state.matieres];
+  const sel = items.find(x => x.id === saisieSel) || items[0];
+  saisieSel = sel.id;
+  let body;
+  if (byEleve) {
+    const r = resultEleve(sel.id);
+    body = `<p class="muted">Moyenne générale : <strong id="moy-live">${r.moy == null ? '—' : fmt(r.moy) + '/' + E}</strong></p>` +
+      state.matieres.map(m => noteRow(sel.id, m, m.nom, `Barème /${m.max} • Coef ${m.coef}`)).join('');
+  } else {
+    body = [...state.eleves].sort(byNom).map(e => noteRow(e.id, sel, e.nom, e.sexe === 'F' ? 'Fille' : e.sexe === 'M' ? 'Garçon' : '')).join('');
+  }
+  return `
+    <div class="card">
+      <div class="row">
+        <button class="btn btn-sm ${byEleve ? '' : 'btn-light'}" data-action="saisie-mode" data-mode="eleve">Par élève</button>
+        <button class="btn btn-sm ${byEleve ? 'btn-light' : ''}" data-action="saisie-mode" data-mode="matiere">Par matière</button>
+      </div>
+      <label style="margin-top:12px">${byEleve ? 'Élève' : 'Matière'}</label>
+      <select id="saisie-sel">${items.map(x => `<option value="${x.id}" ${x.id === sel.id ? 'selected' : ''}>${esc(byEleve ? x.nom : `${x.nom} (/${x.max})`)}</option>`).join('')}</select>
+    </div>
+    <div class="card">
+      ${body}
+      <p class="muted" style="margin-top:10px">Enregistrement automatique. Une note est toujours bornée à son barème.</p>
+    </div>`;
+}
+
+/* ============ VUES ============ */
+function viewAccueil() {
+  const rows = rangs(), s = stats(rows), E = state.config.echelle;
+  const sel = (key, opts) => `<select data-cfg="${key}">${opts.map(([v, l]) =>
+    `<option value="${v}" ${String(state.config[key]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  const txt = (key, ph) => `<input data-cfg="${key}" value="${esc(state.config[key])}" placeholder="${ph}">`;
+  const classes = ['CP1','CP2','CE1','CE2','CM1','CM2'].map(c => [c, c]);
+  const periodes = ['Composition 1','Composition 2','Composition 3','Trimestre 1','Trimestre 2','Trimestre 3'].map(p => [p, p]);
+
+  return `
+    <div class="card">
+      <h2>Bienvenue 👋</h2>
+      <p class="muted">Vos données restent sur ce téléphone. Sauvegardez-les régulièrement.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-ocre" data-action="demo-load">✨ Exemple CI</button>
+        <button class="btn btn-light" data-action="blank-class">📄 Classe vierge</button>
+      </div>
+    </div>
+
+    <div class="grid4">
+      <div class="card kpi"><span class="muted">Effectif</span><div class="v">${s.effectif}</div><span class="muted">${s.f} F • ${s.g} G</span></div>
+      <div class="card kpi"><span class="muted">Moyenne classe</span><div class="v">${fmt(s.moy)}</div><span class="muted">sur /${E}</span></div>
+      <div class="card kpi"><span class="muted">Réussite</span><div class="v">${s.pct == null ? '—' : fmt(s.pct) + ' %'}</div><span class="muted">${s.ok} élève(s) ≥ ${fmt(seuil())}</span></div>
+      <div class="card kpi"><span class="muted">Extrêmes</span><div style="font-size:15px;font-weight:800;margin-top:6px;line-height:1.6">▲ ${fmt(s.max)}<br>▼ ${fmt(s.min)}</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Analyse de la classe</h2>
+      <p class="muted">Calculée automatiquement à partir des notes saisies.</p>
+      ${analyse().map(i => `<div class="insight i-${i.t}">${esc(i.x)}</div>`).join('')}
+    </div>
+
+    <div class="card">
+      <h2>Configuration</h2>
+      <div class="grid2">
+        <div style="grid-column:1/-1"><label>Nom de l’école</label>${txt('ecole', 'Ex : EPP Soubré Centre')}</div>
+        <div><label>Classe</label>${sel('classe', classes)}</div>
+        <div><label>Année scolaire</label>${txt('annee', '2026-2027')}</div>
+        <div><label>Période</label>${sel('periode', periodes)}</div>
+        <div><label>Échelle du bulletin</label>${sel('echelle', [[20, 'Sur /20 (référence)'], [50, 'Sur /50'], [10, 'Sur /10']])}</div>
+        <div style="grid-column:1/-1"><label>Enseignant(e)</label>${txt('enseignant', 'Ex : M. Kouassi')}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Sauvegarde</h2>
+      <p class="muted">Exportez régulièrement une copie : elle permet de restaurer ou de changer de téléphone.</p>
+      <div class="grid2" style="margin-top:10px">
+        <button class="btn" data-action="export-json">📥 Sauvegarder (.json)</button>
+        <button class="btn btn-dark" data-action="import-json">📤 Restaurer (.json)</button>
+        <button class="btn btn-light" data-action="export-csv">📊 Classement (.csv)</button>
+        <button class="btn btn-red" data-action="reset-all">🗑 Tout réinitialiser</button>
+      </div>
+    </div>`;
+}
+
+function elevesListHTML() {
+  if (!state.eleves.length) return '<p class="muted">Aucun élève. Importez la liste par photo ou ajoutez-les un par un.</p>';
+  const q = norm(search);
+  const list = state.eleves.filter(e => !q || norm(e.nom).includes(q) || norm(e.matricule).includes(q)).sort(byNom);
+  if (!list.length) return '<p class="muted">Aucun résultat.</p>';
+  return `<div class="list">${list.map((e, i) => `
+    <div>
+      <div><strong>${i + 1}. ${esc(e.nom)}</strong>
+        <div class="muted">${e.sexe === 'F' ? 'Fille' : e.sexe === 'M' ? 'Garçon' : 'Sexe non renseigné'}${e.matricule ? ' • ' + esc(e.matricule) : ''}</div></div>
+      <div class="row">
+        <button class="btn btn-light btn-sm" data-action="eleve-edit" data-id="${e.id}">✏️</button>
+        <button class="btn btn-red btn-sm" data-action="eleve-del" data-id="${e.id}">🗑</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function viewEleves() {
+  const e = editingEleve ? state.eleves.find(x => x.id === editingEleve) : null;
+  return `
+    <div class="card">
+      <div class="sec">
+        <h2>Élèves (${state.eleves.length})</h2>
+        <button class="btn btn-ocre btn-sm" data-action="photo-open">📷 Importer la liste (photo)</button>
+      </div>
+      <p class="muted">Photographiez la liste de la classe : les noms sont lus, puis vous validez avant l’enregistrement.</p>
+    </div>
+    <div class="card">
+      <h2>${e ? 'Modifier l’élève' : 'Ajouter un élève'}</h2>
+      <div class="grid2">
+        <div style="grid-column:1/-1"><label>Nom et prénoms *</label><input id="f-nom" value="${esc(e?.nom || '')}" placeholder="KOUAME Aya Marie"></div>
+        <div><label>Sexe</label>
+          <select id="f-sexe"><option value="">—</option>
+            <option value="F" ${e?.sexe === 'F' ? 'selected' : ''}>Fille (F)</option>
+            <option value="M" ${e?.sexe === 'M' ? 'selected' : ''}>Garçon (M)</option></select></div>
+        <div><label>Matricule</label><input id="f-mat" value="${esc(e?.matricule || '')}"></div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px">
+        ${e ? '<button class="btn btn-light" data-action="eleve-cancel">Annuler</button>' : ''}
+        <button class="btn" data-action="eleve-save">${e ? 'Enregistrer' : 'Ajouter'}</button>
+      </div>
+    </div>
+    <div class="card">
+      <input id="eleve-search" placeholder="🔍 Rechercher un élève ou un matricule" value="${esc(search)}">
+      <div id="eleves-list" style="margin-top:10px">${elevesListHTML()}</div>
+    </div>`;
+}
+
+function viewMatieres() {
+  const m = editingMatiere ? state.matieres.find(x => x.id === editingMatiere) : null;
+  return `
+    <div class="card">
+      <h2>${m ? 'Modifier la matière' : 'Ajouter une matière'}</h2>
+      <div class="grid2">
+        <div style="grid-column:1/-1"><label>Nom *</label><input id="m-nom" value="${esc(m?.nom || '')}"></div>
+        <div><label>Barème</label>
+          <select id="m-max">${SCALES.map(s => `<option value="${s}" ${(m?.max ?? 20) === s ? 'selected' : ''}>/${s}</option>`).join('')}</select></div>
+        <div><label>Coefficient</label><input id="m-coef" type="number" step="0.5" min="0.5" max="10" value="${m?.coef ?? 1}"></div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px">
+        ${m ? '<button class="btn btn-light" data-action="matiere-cancel">Annuler</button>' : ''}
+        <button class="btn" data-action="matiere-save">${m ? 'Enregistrer' : 'Ajouter'}</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec"><h2>Matières (${state.matieres.length})</h2>
+        <button class="btn btn-light btn-sm" data-action="matiere-reset">Rétablir matières CI</button></div>
+      <p class="muted">Le coefficient pondère la moyenne. Chaque note est ramenée à l’échelle choisie.</p>
+      <div class="list" style="margin-top:8px">${state.matieres.map(x => `
+        <div>
+          <div><strong>${esc(x.nom)}</strong><div class="muted">Barème /${x.max} • Coef ${x.coef}</div></div>
+          <div class="row">
+            <button class="btn btn-light btn-sm" data-action="matiere-edit" data-id="${x.id}">✏️</button>
+            <button class="btn btn-red btn-sm" data-action="matiere-del" data-id="${x.id}">🗑</button>
+          </div>
+        </div>`).join('') || '<p class="muted">Aucune matière.</p>'}
+      </div>
+    </div>`;
+}
+
+function viewRang() {
+  if (!state.eleves.length) return `<div class="card"><p class="muted">Aucun élève pour le moment.</p></div>`;
+  const E = state.config.echelle, rows = rangs();
+  return `
+    <div class="card">
+      <div class="sec">
+        <h2>Classement</h2>
+        <div class="row">
+          <button class="btn btn-light btn-sm" data-action="export-csv">📊 CSV</button>
+          <button class="btn btn-sm" data-action="print-classement">🖨 Imprimer le classement</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;margin-top:8px"><table>
+        <thead><tr><th>Rang</th><th>Élève</th><th>Moy./${E}</th><th>Mention</th><th></th></tr></thead>
+        <tbody>${rows.map(r => {
+          const [label, cls] = mention(r.moy);
+          return `<tr>
+            <td class="rank">${r.rang ?? '—'}</td>
+            <td>${esc(r.e.nom)}<div class="muted">${r.details.length}/${state.matieres.length} notes</div></td>
+            <td><strong>${fmt(r.moy)}</strong></td>
+            <td><span class="badge ${cls}">${label}</span></td>
+            <td><button class="btn btn-light btn-sm" data-action="bulletin-open" data-id="${r.e.id}">Bulletin</button></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function viewBulletin() {
+  if (!state.eleves.length) return `<div class="card"><p class="muted">Aucun élève.</p></div>`;
+  const rows = rangs();
+  if (!bulletinId || !state.eleves.some(e => e.id === bulletinId)) bulletinId = rows[0].e.id;
+  const r = rows.find(x => x.e.id === bulletinId);
+  const comment = state.appreciations[r.e.id] || '';
+  return `
+    <div class="card">
+      <label>Élève</label>
+      <select id="bul-sel">${rows.map(x => `<option value="${x.e.id}" ${x.e.id === bulletinId ? 'selected' : ''}>${esc(x.e.nom)}</option>`).join('')}</select>
+    </div>
+
+    <div class="card" id="bul-preview">${bulletinHTML(r)}</div>
+
+    <div class="card">
+      <label>Appréciation de l’enseignant(e)</label>
+      <textarea id="bul-com" rows="3">${esc(comment)}</textarea>
+      <div class="row" style="justify-content:space-between;margin-top:10px">
+        <button class="btn btn-light btn-sm" data-action="comment-auto" data-id="${r.e.id}">Générer automatiquement</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" data-action="print-bulletin" data-id="${r.e.id}">🖨 Imprimer ce bulletin</button>
+        <button class="btn btn-dark" data-action="print-all">🖨 Tous les bulletins</button>
+      </div>
+      <p class="muted" style="margin-top:8px">Sur téléphone, choisissez « Enregistrer en PDF » dans la fenêtre d’impression pour garder un fichier.</p>
+    </div>`;
+}
+
+/* ============ RENDU ============ */
+function render() {
+  document.querySelectorAll('nav button').forEach(b =>
+    b.classList.toggle('on', b.dataset.tab === (tab === 'bulletin' ? 'rang' : tab)));
+  $('#sub').textContent = `${state.config.ecole || 'École à renseigner'} • ${state.config.classe} • ${state.config.periode}`;
+  const views = { accueil: viewAccueil, eleves: viewEleves, matieres: viewMatieres, saisie: viewSaisie, rang: viewRang, bulletin: viewBulletin };
+  $('#app').innerHTML = views[tab]();
+}
+
+/* ============ ACTIONS ============ */
+const ACTIONS = {
+  'close-modal': closeModal,
+  'confirm-ok'() { const cb = confirmCb; closeModal(); cb && cb(); },
+
+  'demo-load'() {
+    openConfirm('Charger l’exemple ?', 'Vos élèves et notes actuels seront remplacés par l’exemple.', () => {
+      state = sanitize(getDemoState()); save(); tab = 'accueil'; render(); toast('Exemple CI chargé');
+    });
+  },
+  'blank-class'() {
+    openConfirm('Classe vierge ?', 'Élèves, notes et commentaires seront effacés. Les matières sont conservées.', () => {
+      state.eleves = []; state.notes = {}; state.appreciations = {};
+      save(); render(); toast('Classe vierge prête');
+    });
+  },
+  'reset-all'() {
+    openConfirm('Tout réinitialiser ?', 'Toutes les données de ce téléphone seront supprimées. Sauvegardez d’abord.', () => {
+      state = defaultState(); save(); render(); toast('Application réinitialisée');
+    });
+  },
+  'export-json': exportJSON,
+  'export-csv': exportCSV,
+  'import-json': () => $('#file-json').click(),
+  'photo-open': () => $('#file-photo').click(),
+
+  'eleve-save'() {
+    const nom = $('#f-nom').value.trim();
+    if (!nom) return toast('Le nom est obligatoire');
+    const sexe = $('#f-sexe').value;
+    const matricule = $('#f-mat').value.trim().slice(0, 20);
+    if (state.eleves.some(x => norm(x.nom) === norm(nom) && x.id !== editingEleve)) return toast('Un élève porte déjà ce nom');
+    if (matricule && state.eleves.some(x => x.matricule && x.matricule === matricule && x.id !== editingEleve))
+      return toast('Ce matricule est déjà utilisé');
+    if (editingEleve) {
+      const e = state.eleves.find(x => x.id === editingEleve);
+      Object.assign(e, { nom: nom.slice(0, 80), sexe, matricule });
+      editingEleve = null; toast('Élève modifié');
+    } else {
+      state.eleves.push({ id: uid('e'), nom: nom.slice(0, 80), sexe, matricule }); toast('Élève ajouté');
+    }
+    save(); render();
+  },
+  'eleve-edit'(el) { editingEleve = el.dataset.id; render(); window.scrollTo(0, 0); },
+  'eleve-cancel'() { editingEleve = null; render(); },
+  'eleve-del'(el) {
+    const e = state.eleves.find(x => x.id === el.dataset.id); if (!e) return;
+    openConfirm('Supprimer cet élève ?', `${e.nom} et toutes ses notes seront supprimés.`, () => {
+      state.eleves = state.eleves.filter(x => x.id !== e.id);
+      purge(); save(); render(); toast('Élève supprimé');
+    });
+  },
+  'pv-confirm': pvConfirm,
+
+  'matiere-save'() {
+    const nom = $('#m-nom').value.trim();
+    if (!nom) return toast('Le nom est obligatoire');
+    const max = Number($('#m-max').value);
+    const coef = Math.min(10, Math.max(0.5, Number($('#m-coef').value) || 1));
+    if (editingMatiere) {
+      const m = state.matieres.find(x => x.id === editingMatiere);
+      if (state.eleves.some(e => (state.notes[e.id]?.[m.id] ?? -1) > max))
+        return toast(`Des notes dépassent /${max}. Corrigez-les d’abord.`);
+      Object.assign(m, { nom: nom.slice(0, 60), max, coef });
+      editingMatiere = null;
+    } else {
+      state.matieres.push({ id: uid('m'), nom: nom.slice(0, 60), max, coef });
+    }
+    save(); render(); toast('Matière enregistrée');
+  },
+  'matiere-edit'(el) { editingMatiere = el.dataset.id; render(); window.scrollTo(0, 0); },
+  'matiere-cancel'() { editingMatiere = null; render(); },
+  'matiere-del'(el) {
+    const m = state.matieres.find(x => x.id === el.dataset.id); if (!m) return;
+    openConfirm('Supprimer cette matière ?', `« ${m.nom} » et ses notes seront supprimées.`, () => {
+      state.matieres = state.matieres.filter(x => x.id !== m.id);
+      purge(); save(); render(); toast('Matière supprimée');
+    });
+  },
+  'matiere-reset'() {
+    openConfirm('Rétablir les matières CI ?', 'Vos matières actuelles seront remplacées. Les notes des matières supprimées seront perdues.', () => {
+      state.matieres = clone(DEFAULT_MATIERES); purge(); save(); render(); toast('Matières CI rétablies');
+    });
+  },
+
+  'saisie-mode'(el) { saisieMode = el.dataset.mode; saisieSel = ''; render(); },
+  'bulletin-open'(el) { bulletinId = el.dataset.id; tab = 'bulletin'; render(); window.scrollTo(0, 0); },
+  'comment-auto'(el) {
+    state.appreciations[el.dataset.id] = commentaireAuto(el.dataset.id);
+    save(); render(); toast('Commentaire rédigé');
+  },
+
+  'print-bulletin'(el) {
+    const r = rangs().find(x => x.e.id === el.dataset.id); if (!r) return;
+    printHTML(`<div class="pb">${bulletinHTML(r)}</div>`, `Bulletin - ${r.e.nom}`);
+  },
+  'print-all'() {
+    const rows = rangs();
+    if (!rows.length) return toast('Aucun élève à imprimer');
+    printHTML(rows.map(r => `<div class="pb">${bulletinHTML(r)}</div>`).join(''),
+      `Bulletins - ${state.config.classe} - ${state.config.periode}`);
+  },
+  'print-classement'() {
+    if (!state.eleves.length) return toast('Aucun élève à imprimer');
+    printHTML(`<div class="pb">${classementHTML()}</div>`,
+      `Classement - ${state.config.classe} - ${state.config.periode}`);
+  }
+};
+
+/* ============ ÉVÉNEMENTS (délégation) ============ */
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.id === 'modal') return closeModal();
+  const el = t.closest('[data-action],[data-tab]');
+  if (!el) return;
+  if (el.dataset.tab) {
+    tab = el.dataset.tab; editingEleve = null; editingMatiere = null;
+    render(); window.scrollTo(0, 0); return;
+  }
+  const fn = ACTIONS[el.dataset.action];
+  if (fn) fn(el);
+});
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.matches('[data-note]')) return onNoteInput(t);
+  if (t.id === 'eleve-search') { search = t.value; $('#eleves-list').innerHTML = elevesListHTML(); return; }
+  if (t.matches('[data-cfg]')) return setCfg(t);
+  if (t.id === 'bul-com') {
+    state.appreciations[bulletinId] = t.value.slice(0, 300);
+    save();
+    const p = $('#bul-preview .com'); if (p) p.textContent = t.value || '—';
+    return;
+  }
+  if (t.matches('[data-pv]') && (t.dataset.pv === 'nom' || t.dataset.pv === 'matricule')) {
+    pending[+t.dataset.i][t.dataset.pv] = t.value;
+  }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('[data-note]')) { noteTone(t); return; }
+  if (t.matches('[data-cfg]')) { setCfg(t); render(); return; }
+  if (t.id === 'saisie-sel') { saisieSel = t.value; render(); return; }
+  if (t.id === 'bul-sel') { bulletinId = t.value; render(); return; }
+  if (t.matches('[data-pv]')) {
+    const p = pending[+t.dataset.i];
+    if (t.dataset.pv === 'on') p.on = t.checked;
+    if (t.dataset.pv === 'sexe') p.sexe = t.value;
+    const c = $('#pv-count'); if (c) c.textContent = pending.filter(x => x.on && !isDoublon(x.nom)).length;
+    return;
+  }
+  if (t.id === 'file-photo' && t.files[0]) { const f = t.files[0]; t.value = ''; importerPhoto(f); return; }
+  if (t.id === 'file-json' && t.files[0]) { const f = t.files[0]; t.value = ''; importJSON(f); }
+});
+
+function setCfg(t) {
+  const k = t.dataset.cfg;
+  state.config[k] = k === 'echelle' ? Number(t.value) : t.value.slice(0, 80);
+  save();
+}
+
+/* ============ DÉMARRAGE ============ */
+state = load();
+render();
+</script>
+</body>
+</html>
