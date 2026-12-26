@@ -708,7 +708,6 @@ function viewAccueil() {
     `<option value="${v}" ${String(state.config[key]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
   const txt = (key, ph) => `<input data-cfg="${key}" value="${esc(state.config[key])}" placeholder="${ph}">`;
   const classes = ['CP1','CP2','CE1','CE2','CM1','CM2'].map(c => [c, c]);
-  const periodes = ['Composition 1','Composition 2','Composition 3','Trimestre 1','Trimestre 2','Trimestre 3'].map(p => [p, p]);
 
   return `
     <div class="card">
@@ -739,7 +738,7 @@ function viewAccueil() {
         <div style="grid-column:1/-1"><label>Nom de l’école</label>${txt('ecole', 'Ex : EPP Soubré Centre')}</div>
         <div><label>Classe</label>${sel('classe', classes)}</div>
         <div><label>Année scolaire</label>${txt('annee', '2026-2027')}</div>
-        <div><label>Période</label>${sel('periode', periodes)}</div>
+        <div><label>Période (numéro de composition ou trimestre)</label>${txt('periode', 'Ex : Composition 2')}</div>
         <div><label>Échelle du bulletin</label>${sel('echelle', [[20, 'Sur /20 (référence)'], [50, 'Sur /50'], [10, 'Sur /10']])}</div>
         <div style="grid-column:1/-1"><label>Enseignant(e)</label>${txt('enseignant', 'Ex : M. Kouassi')}</div>
       </div>
